@@ -1,0 +1,39 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+
+# Virtual environments
+venv/
+.venv/
+env/
+
+# Odoo local files
+*.conf
+!odoo.conf.example
+filestore/
+sessions/
+*.log
+*.pot~
+
+# Databases and dumps
+*.sql
+*.dump
+*.backup
+*.zip
+
+# Secrets
+.env
+.env.*
+
+# Editors / OS
+.vscode/
+.idea/
+*.swp
+.DS_Store
+
+# Front-end
+node_modules/
