@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_move_form_inherit_ascci_sov" model="ir.ui.view">
+        <field name="name">account.move.form.inherit.ascci.sov</field>
+        <field name="model">account.move</field>
+        <field name="inherit_id" ref="account.view_move_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header" position="inside">
+                <button name="action_ascci_print_progress_billing" type="object"
+                        string="Print Progress Billing" invisible="not ascci_sov_id"/>
+            </xpath>
+            <xpath expr="//page[@id='invoice_tab']" position="after">
+                <page id="ascci_sov_tab" name="ascci_sov" string="Progress Billing"
+                      invisible="not ascci_sov_id">
+                    <group>
+                        <group string="Contract">
+                            <field name="ascci_sov_id"/>
+                            <field name="ascci_invoice_type"/>
+                            <field name="ascci_original_contract"/>
+                            <field name="ascci_change_orders"/>
+                            <field name="ascci_revised_contract"/>
+                            <field name="ascci_previously_invoiced"/>
+                            <field name="ascci_balance_to_finish"/>
+                        </group>
+                        <group string="This Invoice">
+                            <field name="ascci_current_gross"/>
+                            <field name="ascci_holdback_percent_label" invisible="ascci_invoice_type != 'progress'"/>
+                            <field name="ascci_holdback_this_period"/>
+                            <field name="ascci_net_this_period"/>
+                            <field name="ascci_holdback_released_this_invoice"/>
+                            <field name="ascci_holdback_to_date"/>
+                            <field name="ascci_holdback_released_to_date"/>
+                            <field name="ascci_holdback_balance"/>
+                        </group>
+                    </group>
+                    <div class="text-muted small">
+                        Figures captured when the invoice was created, so reprints stay historically accurate.
+                    </div>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_account_invoice_filter_inherit_ascci_sov" model="ir.ui.view">
+        <field name="name">account.move.search.inherit.ascci.sov</field>
+        <field name="model">account.move</field>
+        <field name="inherit_id" ref="account.view_account_invoice_filter"/>
+        <field name="arch" type="xml">
+            <xpath expr="//search" position="inside">
+                <field name="ascci_sov_id"/>
+                <filter name="filter_ascci_progress" string="Progress Billings"
+                        domain="[('ascci_invoice_type', '=', 'progress')]"/>
+                <filter name="filter_ascci_release" string="Holdback Releases"
+                        domain="[('ascci_invoice_type', '=', 'release')]"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_order_form_inherit_ascci_sov" model="ir.ui.view">
+        <field name="name">sale.order.form.inherit.ascci.sov</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_order_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_ascci_open_sov" type="object" class="oe_stat_button"
+                        icon="table_view" invisible="not ascci_sov_id">
+                    <div class="o_field_widget o_stat_info">
+                        <span class="o_stat_text">Schedule of Values</span>
+                    </div>
+                </button>
+            </xpath>
+            <xpath expr="//page[@name='order_lines']" position="after">
+                <page string="Schedule of Values" name="ascci_sov">
+                    <field name="ascci_sov_id" invisible="1"/>
+                    <div invisible="ascci_sov_id">
+                        <p class="text-muted">
+                            No Schedule of Values yet. Create one from the order lines to bill this
+                            contract by progress with holdback.
+                        </p>
+                        <button name="action_ascci_create_sov" type="object"
+                                string="Create Schedule of Values" class="btn-primary"
+                                invisible="state == 'cancel'"/>
+                    </div>
+                    <div invisible="not ascci_sov_id">
+                        <group>
+                            <group string="Contract">
+                                <field name="ascci_sov_amount_contract"/>
+                                <field name="ascci_sov_billed_to_date"/>
+                                <field name="ascci_sov_balance_to_finish"/>
+                            </group>
+                            <group string="Holdback">
+                                <field name="ascci_sov_retention_percent"/>
+                                <field name="ascci_sov_holdback_retained"/>
+                                <field name="ascci_sov_holdback_released"/>
+                                <field name="ascci_sov_holdback_balance"/>
+                            </group>
+                        </group>
+                        <field name="ascci_sov_line_ids" readonly="1">
+                            <list>
+                                <field name="currency_id" column_invisible="True"/>
+                                <field name="category_id"/>
+                                <field name="name"/>
+                                <field name="cost_type"/>
+                                <field name="change_order_id"/>
+                                <field name="scheduled_value" sum="Total"/>
+                                <field name="previous_billed" sum="Total"/>
+                                <field name="percent_complete"/>
+                                <field name="balance_to_finish" sum="Total"/>
+                            </list>
+                        </field>
+                        <button name="action_ascci_open_sov" type="object"
+                                string="Open Schedule of Values" class="btn-primary mt-2"/>
+                    </div>
+                </page>
+            </xpath>
+        </field>
+    </record>
+</odoo>

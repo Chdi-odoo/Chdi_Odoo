@@ -1,0 +1,216 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <!-- The company is in Ontario so the Ontario fiscal position and 13% HST apply -->
+    <function model="res.company" name="write"
+              eval="[[ref('base.main_company')], {'state_id': ref('base.state_ca_on'), 'country_id': ref('base.ca')}]"/>
+
+    <!-- General contractor (customer) in Ontario -->
+    <record id="sample_partner_gc" model="res.partner">
+        <field name="name">Maple Leaf General Contractors Ltd.</field>
+        <field name="is_company" eval="True"/>
+        <field name="street">250 Yonge Street, Suite 1800</field>
+        <field name="city">Toronto</field>
+        <field name="zip">M5B 2L7</field>
+        <field name="state_id" ref="base.state_ca_on"/>
+        <field name="country_id" ref="base.ca"/>
+        <field name="email">ap@mapleleafgc.example.com</field>
+        <field name="phone">+1 416-555-0142</field>
+    </record>
+    <record id="sample_partner_gc_pm" model="res.partner">
+        <field name="name">Sarah Chen</field>
+        <field name="parent_id" ref="sample_partner_gc"/>
+        <field name="function">Project Manager</field>
+        <field name="email">s.chen@mapleleafgc.example.com</field>
+    </record>
+
+    <!-- Products, one per SOV cost type, taxed with Ontario HST 13% -->
+    <record id="sample_product_material" model="product.product">
+        <field name="name">ASCCI Material Supply</field>
+        <field name="type">service</field>
+        <field name="invoice_policy">delivery</field>
+        <field name="ascci_cost_type">material</field>
+        <field name="list_price">1.0</field>
+        <field name="taxes_id" model="account.tax" search="[('company_id', '=', ref('base.main_company')), ('type_tax_use', '=', 'sale'), ('amount_type', '=', 'percent'), ('amount', '=', 13.0)]"/>
+    </record>
+    <record id="sample_product_labor" model="product.product">
+        <field name="name">ASCCI Installation Labor</field>
+        <field name="type">service</field>
+        <field name="invoice_policy">delivery</field>
+        <field name="ascci_cost_type">labor</field>
+        <field name="list_price">1.0</field>
+        <field name="taxes_id" model="account.tax" search="[('company_id', '=', ref('base.main_company')), ('type_tax_use', '=', 'sale'), ('amount_type', '=', 'percent'), ('amount', '=', 13.0)]"/>
+    </record>
+    <record id="sample_product_travel" model="product.product">
+        <field name="name">ASCCI Travel / LOA</field>
+        <field name="type">service</field>
+        <field name="invoice_policy">delivery</field>
+        <field name="ascci_cost_type">travel</field>
+        <field name="list_price">1.0</field>
+        <field name="taxes_id" model="account.tax" search="[('company_id', '=', ref('base.main_company')), ('type_tax_use', '=', 'sale'), ('amount_type', '=', 'percent'), ('amount', '=', 13.0)]"/>
+    </record>
+    <record id="sample_product_subcontract" model="product.product">
+        <field name="name">ASCCI Subcontract Work</field>
+        <field name="type">service</field>
+        <field name="invoice_policy">delivery</field>
+        <field name="ascci_cost_type">subcontract</field>
+        <field name="list_price">1.0</field>
+        <field name="taxes_id" model="account.tax" search="[('company_id', '=', ref('base.main_company')), ('type_tax_use', '=', 'sale'), ('amount_type', '=', 'percent'), ('amount', '=', 13.0)]"/>
+    </record>
+
+    <!-- Project -->
+    <record id="sample_project_riverside" model="project.project">
+        <field name="name">Riverside Health Centre - Low Voltage Systems</field>
+        <field name="partner_id" ref="sample_partner_gc"/>
+        <field name="allow_billable" eval="True"/>
+    </record>
+
+    <!-- Contract: $100,000 original + $20,000 approved change order -->
+    <record id="sample_sale_order_riverside" model="sale.order">
+        <field name="partner_id" ref="sample_partner_gc"/>
+        <field name="client_order_ref">MLGC-PO-24118</field>
+        <field name="project_id" ref="sample_project_riverside"/>
+    </record>
+    <record id="sample_sol_nc_material" model="sale.order.line">
+        <field name="order_id" ref="sample_sale_order_riverside"/>
+        <field name="sequence">10</field>
+        <field name="product_id" ref="sample_product_material"/>
+        <field name="name">Nurse Call - Equipment and materials</field>
+        <field name="product_uom_qty">1</field>
+        <field name="price_unit">20000.0</field>
+    </record>
+    <record id="sample_sol_nc_labor" model="sale.order.line">
+        <field name="order_id" ref="sample_sale_order_riverside"/>
+        <field name="sequence">11</field>
+        <field name="product_id" ref="sample_product_labor"/>
+        <field name="name">Nurse Call - Installation, programming and testing</field>
+        <field name="product_uom_qty">1</field>
+        <field name="price_unit">15000.0</field>
+    </record>
+    <record id="sample_sol_pa_material" model="sale.order.line">
+        <field name="order_id" ref="sample_sale_order_riverside"/>
+        <field name="sequence">20</field>
+        <field name="product_id" ref="sample_product_material"/>
+        <field name="name">PA - Amplifiers, speakers and cabling</field>
+        <field name="product_uom_qty">1</field>
+        <field name="price_unit">15000.0</field>
+    </record>
+    <record id="sample_sol_pa_labor" model="sale.order.line">
+        <field name="order_id" ref="sample_sale_order_riverside"/>
+        <field name="sequence">21</field>
+        <field name="product_id" ref="sample_product_labor"/>
+        <field name="name">PA - Installation and commissioning</field>
+        <field name="product_uom_qty">1</field>
+        <field name="price_unit">10000.0</field>
+    </record>
+    <record id="sample_sol_sec_material" model="sale.order.line">
+        <field name="order_id" ref="sample_sale_order_riverside"/>
+        <field name="sequence">30</field>
+        <field name="product_id" ref="sample_product_material"/>
+        <field name="name">Security - Access control and CCTV equipment</field>
+        <field name="product_uom_qty">1</field>
+        <field name="price_unit">25000.0</field>
+    </record>
+    <record id="sample_sol_sec_labor" model="sale.order.line">
+        <field name="order_id" ref="sample_sale_order_riverside"/>
+        <field name="sequence">31</field>
+        <field name="product_id" ref="sample_product_labor"/>
+        <field name="name">Security - Installation and programming</field>
+        <field name="product_uom_qty">1</field>
+        <field name="price_unit">15000.0</field>
+    </record>
+    <record id="sample_sol_co1" model="sale.order.line">
+        <field name="order_id" ref="sample_sale_order_riverside"/>
+        <field name="sequence">40</field>
+        <field name="product_id" ref="sample_product_labor"/>
+        <field name="name">CO-001 - Additional nurse call stations, 3rd floor east wing</field>
+        <field name="product_uom_qty">1</field>
+        <field name="price_unit">20000.0</field>
+    </record>
+    <function model="sale.order" name="action_confirm" eval="[[ref('sample_sale_order_riverside')]]"/>
+
+    <!-- Schedule of Values: 10% holdback on labor and materials -->
+    <record id="sample_sov_riverside" model="ascci.sov">
+        <field name="sale_order_id" ref="sample_sale_order_riverside"/>
+        <field name="project_id" ref="sample_project_riverside"/>
+        <field name="retention_percent">10.0</field>
+        <field name="holdback_scope">both</field>
+    </record>
+    <record id="sample_sov_co1" model="ascci.sov.change.order">
+        <field name="sov_id" ref="sample_sov_riverside"/>
+        <field name="name">CO-001</field>
+        <field name="description">Additional nurse call stations, 3rd floor east wing</field>
+        <field name="approval_date" eval="(DateTime.today() - relativedelta(days=30)).strftime('%Y-%m-%d')"/>
+        <field name="retention_percent">10.0</field>
+    </record>
+    <record id="sample_sov_line_nc_material" model="ascci.sov.line">
+        <field name="sov_id" ref="sample_sov_riverside"/>
+        <field name="sequence">10</field>
+        <field name="category_id" ref="sov_category_nurse_call"/>
+        <field name="name">Equipment and materials</field>
+        <field name="cost_type">material</field>
+        <field name="product_id" ref="sample_product_material"/>
+        <field name="sale_line_id" ref="sample_sol_nc_material"/>
+        <field name="scheduled_value">20000.0</field>
+    </record>
+    <record id="sample_sov_line_nc_labor" model="ascci.sov.line">
+        <field name="sov_id" ref="sample_sov_riverside"/>
+        <field name="sequence">11</field>
+        <field name="category_id" ref="sov_category_nurse_call"/>
+        <field name="name">Installation, programming and testing</field>
+        <field name="cost_type">labor</field>
+        <field name="product_id" ref="sample_product_labor"/>
+        <field name="sale_line_id" ref="sample_sol_nc_labor"/>
+        <field name="scheduled_value">15000.0</field>
+    </record>
+    <record id="sample_sov_line_pa_material" model="ascci.sov.line">
+        <field name="sov_id" ref="sample_sov_riverside"/>
+        <field name="sequence">20</field>
+        <field name="category_id" ref="sov_category_pa"/>
+        <field name="name">Amplifiers, speakers and cabling</field>
+        <field name="cost_type">material</field>
+        <field name="product_id" ref="sample_product_material"/>
+        <field name="sale_line_id" ref="sample_sol_pa_material"/>
+        <field name="scheduled_value">15000.0</field>
+    </record>
+    <record id="sample_sov_line_pa_labor" model="ascci.sov.line">
+        <field name="sov_id" ref="sample_sov_riverside"/>
+        <field name="sequence">21</field>
+        <field name="category_id" ref="sov_category_pa"/>
+        <field name="name">Installation and commissioning</field>
+        <field name="cost_type">labor</field>
+        <field name="product_id" ref="sample_product_labor"/>
+        <field name="sale_line_id" ref="sample_sol_pa_labor"/>
+        <field name="scheduled_value">10000.0</field>
+    </record>
+    <record id="sample_sov_line_sec_material" model="ascci.sov.line">
+        <field name="sov_id" ref="sample_sov_riverside"/>
+        <field name="sequence">30</field>
+        <field name="category_id" ref="sov_category_security"/>
+        <field name="name">Access control and CCTV equipment</field>
+        <field name="cost_type">material</field>
+        <field name="product_id" ref="sample_product_material"/>
+        <field name="sale_line_id" ref="sample_sol_sec_material"/>
+        <field name="scheduled_value">25000.0</field>
+    </record>
+    <record id="sample_sov_line_sec_labor" model="ascci.sov.line">
+        <field name="sov_id" ref="sample_sov_riverside"/>
+        <field name="sequence">31</field>
+        <field name="category_id" ref="sov_category_security"/>
+        <field name="name">Installation and programming</field>
+        <field name="cost_type">labor</field>
+        <field name="product_id" ref="sample_product_labor"/>
+        <field name="sale_line_id" ref="sample_sol_sec_labor"/>
+        <field name="scheduled_value">15000.0</field>
+    </record>
+    <record id="sample_sov_line_co1" model="ascci.sov.line">
+        <field name="sov_id" ref="sample_sov_riverside"/>
+        <field name="sequence">40</field>
+        <field name="category_id" ref="sov_category_nurse_call"/>
+        <field name="name">Additional nurse call stations, 3rd floor east wing</field>
+        <field name="cost_type">labor</field>
+        <field name="change_order_id" ref="sample_sov_co1"/>
+        <field name="product_id" ref="sample_product_labor"/>
+        <field name="sale_line_id" ref="sample_sol_co1"/>
+        <field name="scheduled_value">20000.0</field>
+    </record>
+</odoo>

@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="seq_ascci_sov" model="ir.sequence">
+        <field name="name">Schedule of Values</field>
+        <field name="code">ascci.sov</field>
+        <field name="prefix">SOV/%(year)s/</field>
+        <field name="padding">4</field>
+        <field name="company_id" eval="False"/>
+    </record>
+
+    <!-- Specification categories (configurable in Schedule of Values > Configuration) -->
+    <record id="sov_category_nurse_call" model="ascci.sov.category">
+        <field name="name">Nurse Call</field>
+        <field name="code">27 52 23</field>
+        <field name="sequence">10</field>
+    </record>
+    <record id="sov_category_pa" model="ascci.sov.category">
+        <field name="name">PA</field>
+        <field name="code">27 51 16</field>
+        <field name="sequence">20</field>
+        <field name="description">Public address and mass notification</field>
+    </record>
+    <record id="sov_category_security" model="ascci.sov.category">
+        <field name="name">Security</field>
+        <field name="code">28 10 00</field>
+        <field name="sequence">30</field>
+        <field name="description">Access control, intrusion detection and video surveillance</field>
+    </record>
+
+    <!-- Retention Receivable (current asset) for the main company, set as company default -->
+    <record id="account_retention_receivable" model="account.account">
+        <field name="name">Retention Receivable</field>
+        <field name="code">1215</field>
+        <field name="account_type">asset_current</field>
+        <field name="reconcile" eval="False"/>
+        <field name="description">Construction holdback withheld by customers on progress invoices, collected on holdback release.</field>
+        <field name="company_ids" eval="[Command.set([ref('base.main_company')])]"/>
+    </record>
+    <record id="base.main_company" model="res.company">
+        <field name="ascci_retention_account_id" ref="account_retention_receivable"/>
+    </record>
+</odoo>

@@ -1,0 +1,212 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_report_progress_billing" model="ir.actions.report">
+        <field name="name">Progress Billing Invoice</field>
+        <field name="model">account.move</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">ascci_holdback_sov.report_progress_billing</field>
+        <field name="print_report_name">'Progress Billing - %s' % (object.name or 'Draft')</field>
+        <field name="domain">[('ascci_sov_id', '!=', False)]</field>
+        <field name="binding_model_id" ref="account.model_account_move"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <template id="report_progress_billing_document">
+        <t t-set="o" t-value="o.with_context(lang=lang)"/>
+        <t t-set="cur" t-value="o.currency_id"/>
+        <t t-set="is_release" t-value="o.ascci_invoice_type == 'release'"/>
+        <t t-set="address">
+            <div t-field="o.partner_id"
+                 t-options='{"widget": "contact", "fields": ["address", "name"], "no_marker": True}'/>
+        </t>
+        <t t-set="layout_document_title">
+            <span t-if="is_release">Holdback Release Invoice</span>
+            <span t-else="">Progress Billing Invoice</span>
+            <span t-if="o.name and o.name != '/'" t-field="o.name"/>
+            <span t-if="o.state == 'draft'"> (Draft)</span>
+        </t>
+        <t t-call="web.external_layout" company="o.company_id.sudo()" address="address"
+           layout_document_title="layout_document_title">
+            <div class="page">
+                <div class="row mb-4" id="ascci_informations">
+                    <div class="col" t-if="o.invoice_date">
+                        <strong>Invoice Date</strong>
+                        <div t-field="o.invoice_date"/>
+                    </div>
+                    <div class="col" t-if="o.invoice_date_due">
+                        <strong>Due Date</strong>
+                        <div t-field="o.invoice_date_due"/>
+                    </div>
+                    <div class="col" t-if="o.invoice_origin">
+                        <strong>Contract / Sales Order</strong>
+                        <div t-field="o.invoice_origin"/>
+                    </div>
+                    <div class="col" t-if="o.ref">
+                        <strong>Customer Reference</strong>
+                        <div t-field="o.ref"/>
+                    </div>
+                    <div class="col" t-if="o.ascci_sov_id.project_id">
+                        <strong>Project</strong>
+                        <div t-field="o.ascci_sov_id.project_id.name"/>
+                    </div>
+                </div>
+
+                <h5>Contract Summary</h5>
+                <table class="table table-sm o_main_table mb-4" name="ascci_summary">
+                    <tbody>
+                        <tr>
+                            <td>Original Contract Sum</td>
+                            <td class="text-end"><span t-field="o.ascci_original_contract"/></td>
+                        </tr>
+                        <tr>
+                            <td>Approved Change Orders</td>
+                            <td class="text-end"><span t-field="o.ascci_change_orders"/></td>
+                        </tr>
+                        <tr class="fw-bold">
+                            <td>Revised Total Contract Value</td>
+                            <td class="text-end"><span t-field="o.ascci_revised_contract"/></td>
+                        </tr>
+                        <tr>
+                            <td>Previously Invoiced Amount</td>
+                            <td class="text-end"><span t-field="o.ascci_previously_invoiced"/></td>
+                        </tr>
+                        <t t-if="not is_release">
+                            <tr class="fw-bold">
+                                <td>Current Gross Progress Billing</td>
+                                <td class="text-end"><span t-field="o.ascci_current_gross"/></td>
+                            </tr>
+                            <tr>
+                                <td>Less: Holdback Retained This Period <span t-out="'(%s)' % (o.ascci_holdback_percent_label or '0%')"/></td>
+                                <td class="text-end">
+                                    (<span t-out="o.ascci_holdback_this_period"
+                                           t-options='{"widget": "monetary", "display_currency": cur}'/>)
+                                </td>
+                            </tr>
+                            <tr class="fw-bold">
+                                <td>Net Amount Due This Invoice (before tax)</td>
+                                <td class="text-end"><span t-field="o.ascci_net_this_period"/></td>
+                            </tr>
+                        </t>
+                        <t t-else="">
+                            <tr class="fw-bold">
+                                <td>Holdback Released This Invoice</td>
+                                <td class="text-end"><span t-field="o.ascci_holdback_released_this_invoice"/></td>
+                            </tr>
+                        </t>
+                        <tr>
+                            <td>Plus: Applicable Taxes</td>
+                            <td class="text-end"><span t-field="o.amount_tax"/></td>
+                        </tr>
+                        <tr class="fw-bold border-top border-dark">
+                            <td>Net Amount Due This Invoice (incl. taxes)</td>
+                            <td class="text-end"><span t-field="o.amount_total"/></td>
+                        </tr>
+                        <tr>
+                            <td>Cumulative Holdback Retained to Date</td>
+                            <td class="text-end"><span t-field="o.ascci_holdback_to_date"/></td>
+                        </tr>
+                        <tr>
+                            <td>Holdback Released to Date</td>
+                            <td class="text-end"><span t-field="o.ascci_holdback_released_to_date"/></td>
+                        </tr>
+                        <tr>
+                            <td>Holdback Balance Outstanding</td>
+                            <td class="text-end"><span t-field="o.ascci_holdback_balance"/></td>
+                        </tr>
+                        <tr>
+                            <td>Contract Balance to Finish</td>
+                            <td class="text-end"><span t-field="o.ascci_balance_to_finish"/></td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <t t-if="o.ascci_snapshot_lines and not is_release">
+                    <h5>Schedule of Values</h5>
+                    <table class="table table-sm o_main_table" name="ascci_sov_lines" style="font-size: 0.85em;">
+                        <thead>
+                            <tr>
+                                <th class="text-start">Category</th>
+                                <th class="text-start">Description</th>
+                                <th class="text-start">Cost Type</th>
+                                <th class="text-end">Scheduled Value</th>
+                                <th class="text-end">Previously Billed</th>
+                                <th class="text-end">This Period</th>
+                                <th class="text-end">Billed to Date</th>
+                                <th class="text-end">%</th>
+                                <th class="text-end">Balance to Finish</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr t-foreach="o.ascci_snapshot_lines" t-as="sl">
+                                <td><span t-out="sl.get('category')"/></td>
+                                <td><span t-if="sl.get('reference')" t-out="'[%s] ' % sl.get('reference')"/><span t-out="sl.get('name')"/></td>
+                                <td><span t-out="sl.get('cost_type')"/></td>
+                                <td class="text-end"><span t-out="sl.get('scheduled')" t-options='{"widget": "monetary", "display_currency": cur}'/></td>
+                                <td class="text-end"><span t-out="sl.get('previous')" t-options='{"widget": "monetary", "display_currency": cur}'/></td>
+                                <td class="text-end"><span t-out="sl.get('this_period')" t-options='{"widget": "monetary", "display_currency": cur}'/></td>
+                                <td class="text-end"><span t-out="sl.get('to_date')" t-options='{"widget": "monetary", "display_currency": cur}'/></td>
+                                <td class="text-end"><span t-out="'%.1f' % (sl.get('percent') or 0.0)"/></td>
+                                <td class="text-end"><span t-out="sl.get('balance')" t-options='{"widget": "monetary", "display_currency": cur}'/></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </t>
+
+                <h5 class="mt-4">Invoice Lines</h5>
+                <table class="table table-sm o_main_table" name="ascci_invoice_lines">
+                    <thead>
+                        <tr>
+                            <th class="text-start">Description</th>
+                            <th class="text-start">Taxes</th>
+                            <th class="text-end">Amount</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <t t-foreach="o.invoice_line_ids.filtered(lambda l: l.display_type == 'product')" t-as="line">
+                            <tr>
+                                <td><span t-field="line.name"/></td>
+                                <td><span t-out="', '.join(line.tax_ids.mapped('name'))"/></td>
+                                <td class="text-end"><span t-field="line.price_subtotal"/></td>
+                            </tr>
+                        </t>
+                    </tbody>
+                </table>
+                <div class="row justify-content-end">
+                    <div class="col-6">
+                        <table class="table table-sm">
+                            <tr>
+                                <td>Untaxed Amount</td>
+                                <td class="text-end"><span t-field="o.amount_untaxed"/></td>
+                            </tr>
+                            <tr>
+                                <td>Taxes</td>
+                                <td class="text-end"><span t-field="o.amount_tax"/></td>
+                            </tr>
+                            <tr class="fw-bold">
+                                <td>Total</td>
+                                <td class="text-end"><span t-field="o.amount_total"/></td>
+                            </tr>
+                        </table>
+                    </div>
+                </div>
+                <p class="text-muted small" t-if="not is_release">
+                    Sales tax is charged on the net amount only. The tax on the holdback is charged
+                    when the holdback is released.
+                </p>
+                <p t-if="o.payment_reference">
+                    Please use the following communication for your payment:
+                    <strong t-field="o.payment_reference"/>
+                </p>
+            </div>
+        </t>
+    </template>
+
+    <template id="report_progress_billing">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-set="lang" t-value="o.partner_id.lang or o.env.lang"/>
+                <t t-call="ascci_holdback_sov.report_progress_billing_document" t-lang="lang"/>
+            </t>
+        </t>
+    </template>
+</odoo>

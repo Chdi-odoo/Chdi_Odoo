@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="res_config_settings_view_form_inherit_ascci_sov" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.inherit.ascci.sov</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="account.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <block id="default_accounts" position="inside">
+                <setting id="ascci_retention_account_setting" string="Construction holdback:"
+                         company_dependent="1"
+                         help="Account debited by the holdback line of progress invoices and credited by holdback release invoices.">
+                    <div class="content-group">
+                        <div class="row mt8">
+                            <label for="ascci_retention_account_id" string="Retention Receivable" class="col-lg-5 o_light_label"/>
+                            <field name="ascci_retention_account_id"
+                                   domain="[('account_type', 'in', ('asset_current', 'asset_non_current'))]"/>
+                        </div>
+                    </div>
+                </setting>
+            </block>
+        </field>
+    </record>
+</odoo>

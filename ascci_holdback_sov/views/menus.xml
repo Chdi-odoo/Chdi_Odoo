@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_ascci_sov_root" name="Schedule of Values"
+              web_icon="ascci_holdback_sov,static/description/icon.png" sequence="46"
+              groups="sales_team.group_sale_salesman,account.group_account_invoice"/>
+    <menuitem id="menu_ascci_sov" name="Schedules of Values" parent="menu_ascci_sov_root"
+              action="action_ascci_sov" sequence="10"/>
+    <menuitem id="menu_ascci_sov_change_order" name="Change Orders" parent="menu_ascci_sov_root"
+              action="action_ascci_sov_change_order" sequence="20"/>
+    <menuitem id="menu_ascci_sov_invoices" name="Progress Invoices" parent="menu_ascci_sov_root"
+              action="action_ascci_sov_invoices" sequence="30"/>
+    <menuitem id="menu_ascci_holdback_ledger" name="Holdback Ledger" parent="menu_ascci_sov_root"
+              action="action_holdback_ledger" sequence="40"/>
+    <menuitem id="menu_ascci_sov_config" name="Configuration" parent="menu_ascci_sov_root" sequence="100"/>
+    <menuitem id="menu_ascci_sov_category" name="Specification Categories" parent="menu_ascci_sov_config"
+              action="action_ascci_sov_category" sequence="10"/>
+    <menuitem id="menu_ascci_sov_settings" name="Settings" parent="menu_ascci_sov_config"
+              action="account.action_account_config" sequence="20" groups="account.group_account_manager"/>
+
+    <!-- Also reachable from Accounting > Customers -->
+    <menuitem id="menu_ascci_holdback_ledger_accounting" name="Holdback Ledger"
+              parent="account.menu_finance_receivables" action="action_holdback_ledger" sequence="120"/>
+</odoo>

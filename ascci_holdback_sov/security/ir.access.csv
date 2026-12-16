@@ -1,0 +1,21 @@
+id,name,model_id,group_id/id,operation,domain
+access_ascci_sov_category_user,ascci.sov.category user,ascci.sov.category,base.group_user,r,
+access_ascci_sov_category_sale_manager,ascci.sov.category sales manager,ascci.sov.category,sales_team.group_sale_manager,crud,
+access_ascci_sov_category_account_manager,ascci.sov.category accounting manager,ascci.sov.category,account.group_account_manager,crud,
+access_ascci_sov_salesman,ascci.sov salesman,ascci.sov,sales_team.group_sale_salesman,crud,
+access_ascci_sov_invoice,ascci.sov billing,ascci.sov,account.group_account_invoice,crud,
+access_ascci_sov_readonly,ascci.sov accounting read-only,ascci.sov,account.group_account_readonly,r,
+access_ascci_sov_project_user,ascci.sov project user,ascci.sov,project.group_project_user,r,
+access_ascci_sov_line_salesman,ascci.sov.line salesman,ascci.sov.line,sales_team.group_sale_salesman,crud,
+access_ascci_sov_line_invoice,ascci.sov.line billing,ascci.sov.line,account.group_account_invoice,crud,
+access_ascci_sov_line_readonly,ascci.sov.line accounting read-only,ascci.sov.line,account.group_account_readonly,r,
+access_ascci_sov_line_project_user,ascci.sov.line project user,ascci.sov.line,project.group_project_user,r,
+access_ascci_sov_change_order_salesman,ascci.sov.change.order salesman,ascci.sov.change.order,sales_team.group_sale_salesman,crud,
+access_ascci_sov_change_order_invoice,ascci.sov.change.order billing,ascci.sov.change.order,account.group_account_invoice,crud,
+access_ascci_sov_change_order_readonly,ascci.sov.change.order accounting read-only,ascci.sov.change.order,account.group_account_readonly,r,
+access_ascci_sov_change_order_project_user,ascci.sov.change.order project user,ascci.sov.change.order,project.group_project_user,r,
+access_ascci_holdback_release_wizard_salesman,ascci.holdback.release.wizard salesman,ascci.holdback.release.wizard,sales_team.group_sale_salesman,crud,
+access_ascci_holdback_release_wizard_invoice,ascci.holdback.release.wizard billing,ascci.holdback.release.wizard,account.group_account_invoice,crud,
+ascci_sov_company_rule,ascci.sov multi-company,ascci.sov,,crud,"[('company_id', 'in', company_ids)]"
+ascci_sov_line_company_rule,ascci.sov.line multi-company,ascci.sov.line,,crud,"[('company_id', 'in', company_ids)]"
+ascci_sov_change_order_company_rule,ascci.sov.change.order multi-company,ascci.sov.change.order,,crud,"[('company_id', 'in', company_ids)]"

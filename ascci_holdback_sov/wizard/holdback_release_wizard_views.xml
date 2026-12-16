@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="ascci_holdback_release_wizard_view_form" model="ir.ui.view">
+        <field name="name">ascci.holdback.release.wizard.form</field>
+        <field name="model">ascci.holdback.release.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Release Holdback">
+                <p class="text-muted">
+                    Creates a Holdback Release customer invoice: a positive line on the Retention
+                    Receivable account for the holdback retained and not yet released, with the
+                    same sales tax that was deferred when it was retained.
+                </p>
+                <group>
+                    <group>
+                        <field name="sov_id"/>
+                        <field name="release_date"/>
+                        <field name="currency_id" invisible="1"/>
+                    </group>
+                    <group>
+                        <field name="release_original"/>
+                        <field name="amount_original"/>
+                        <field name="available_change_order_ids" invisible="1"/>
+                        <field name="change_order_ids" widget="many2many_tags"
+                               invisible="not available_change_order_ids"/>
+                        <field name="amount_change_orders" invisible="not available_change_order_ids"/>
+                        <field name="amount_total" class="fw-bold"/>
+                    </group>
+                </group>
+                <footer>
+                    <button name="action_release" type="object" string="Create Release Invoice"
+                            class="btn-primary" data-hotkey="q"/>
+                    <button string="Discard" class="btn-secondary" special="cancel" data-hotkey="x"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

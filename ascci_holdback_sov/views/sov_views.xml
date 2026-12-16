@@ -1,0 +1,304 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="ascci_sov_view_list" model="ir.ui.view">
+        <field name="name">ascci.sov.list</field>
+        <field name="model">ascci.sov</field>
+        <field name="arch" type="xml">
+            <list sample="1">
+                <field name="name"/>
+                <field name="sale_order_id"/>
+                <field name="partner_id"/>
+                <field name="project_id" optional="show"/>
+                <field name="currency_id" column_invisible="True"/>
+                <field name="amount_contract" sum="Total"/>
+                <field name="amount_previously_billed" sum="Total"/>
+                <field name="amount_balance_to_finish" sum="Total" optional="show"/>
+                <field name="percent_complete" widget="progressbar" optional="show"/>
+                <field name="retention_percent" optional="hide"/>
+                <field name="holdback_retained" sum="Total" optional="show"/>
+                <field name="holdback_released" sum="Total" optional="show"/>
+                <field name="holdback_balance" sum="Total"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+                <field name="state" widget="badge" decoration-success="state == 'done'"
+                       decoration-info="state == 'in_progress'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="ascci_sov_view_form" model="ir.ui.view">
+        <field name="name">ascci.sov.form</field>
+        <field name="model">ascci.sov</field>
+        <field name="arch" type="xml">
+            <form string="Schedule of Values">
+                <header>
+                    <button name="action_create_progress_invoice" type="object"
+                            string="Create Progress Invoice" class="btn-primary" data-hotkey="i"
+                            invisible="not amount_this_period"/>
+                    <button name="action_open_release_wizard" type="object"
+                            string="Release Holdback" data-hotkey="r"
+                            invisible="holdback_balance &lt;= 0"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_invoices" type="object" class="oe_stat_button"
+                                icon="edit_square" invisible="invoice_count == 0">
+                            <field name="invoice_count" widget="statinfo" string="Invoices"/>
+                        </button>
+                        <button name="action_view_holdback_ledger" type="object" class="oe_stat_button"
+                                icon="account_balance">
+                            <div class="o_field_widget o_stat_info">
+                                <span class="o_stat_value">
+                                    <field name="holdback_balance" widget="monetary"/>
+                                </span>
+                                <span class="o_stat_text">Holdback</span>
+                            </div>
+                        </button>
+                    </div>
+                    <div class="oe_title">
+                        <h1><field name="name" readonly="1"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="sale_order_id" readonly="invoice_count"/>
+                            <field name="partner_id"/>
+                            <field name="project_id"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                            <field name="currency_id" invisible="1"/>
+                        </group>
+                        <group>
+                            <field name="retention_percent"/>
+                            <field name="holdback_scope" widget="radio"/>
+                            <field name="billing_date"/>
+                        </group>
+                    </group>
+                    <group>
+                        <group string="Contract">
+                            <field name="amount_original"/>
+                            <field name="amount_change_orders"/>
+                            <field name="amount_contract" class="fw-bold"/>
+                            <field name="amount_previously_billed"/>
+                            <field name="amount_this_period"/>
+                            <field name="amount_balance_to_finish"/>
+                            <field name="percent_complete" widget="progressbar"/>
+                        </group>
+                        <group string="Holdback">
+                            <field name="holdback_this_period"/>
+                            <field name="holdback_retained"/>
+                            <field name="holdback_released"/>
+                            <field name="holdback_balance" class="fw-bold"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Schedule of Values" name="lines">
+                            <field name="line_ids" context="{'default_sov_id': id}">
+                                <list editable="bottom">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="currency_id" column_invisible="True"/>
+                                    <field name="category_id"/>
+                                    <field name="name"/>
+                                    <field name="cost_type"/>
+                                    <field name="change_order_id" optional="show"
+                                           domain="[('sov_id', '=', parent.id)]"
+                                           options="{'no_create': True}"/>
+                                    <field name="origin" widget="badge" optional="show"
+                                           decoration-info="origin == 'change_order'"/>
+                                    <field name="product_id" optional="hide"/>
+                                    <field name="sale_line_id" optional="hide"
+                                           domain="[('order_id', '=', parent.sale_order_id), ('display_type', '=', False)]"
+                                           options="{'no_create': True}"/>
+                                    <field name="tax_ids" widget="many2many_tags" optional="hide"/>
+                                    <field name="scheduled_value" sum="Total"/>
+                                    <field name="previous_billed" sum="Total"/>
+                                    <field name="percent_complete" string="% to Date"/>
+                                    <field name="amount_this_period" sum="Total"
+                                           decoration-bf="amount_this_period != 0"/>
+                                    <field name="billed_to_date" sum="Total" optional="show"/>
+                                    <field name="balance_to_finish" sum="Total"/>
+                                    <field name="retention_percent" optional="show"/>
+                                    <field name="holdback_this_period" sum="Total" optional="show"/>
+                                </list>
+                            </field>
+                            <div class="text-muted small">
+                                Enter either "% to Date" or "This Period" per line, then click
+                                Create Progress Invoice. The inputs reset once invoiced.
+                            </div>
+                        </page>
+                        <page string="Change Orders" name="change_orders">
+                            <field name="change_order_ids"
+                                   context="{'default_sov_id': id, 'default_retention_percent': retention_percent}">
+                                <list editable="bottom">
+                                    <field name="currency_id" column_invisible="True"/>
+                                    <field name="name"/>
+                                    <field name="description"/>
+                                    <field name="approval_date"/>
+                                    <field name="retention_percent"/>
+                                    <field name="amount" sum="Total"/>
+                                    <field name="amount_billed" sum="Total"/>
+                                    <field name="holdback_retained" sum="Total"/>
+                                    <field name="holdback_released" sum="Total"/>
+                                    <field name="holdback_balance" sum="Total"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Holdback Ledger" name="holdback_ledger">
+                            <field name="holdback_line_ids">
+                                <list create="0" delete="0" edit="0">
+                                    <field name="currency_id" column_invisible="True"/>
+                                    <field name="date"/>
+                                    <field name="move_id"/>
+                                    <field name="name"/>
+                                    <field name="ascci_change_order_id"/>
+                                    <field name="ascci_holdback_type" widget="badge"
+                                           decoration-warning="ascci_holdback_type == 'retained'"
+                                           decoration-success="ascci_holdback_type == 'released'"/>
+                                    <field name="ascci_retention_percent"/>
+                                    <field name="ascci_holdback_retained" sum="Total"/>
+                                    <field name="ascci_holdback_released" sum="Total"/>
+                                    <field name="ascci_holdback_tax" sum="Total"/>
+                                    <field name="parent_state" widget="badge"
+                                           decoration-success="parent_state == 'posted'"
+                                           decoration-muted="parent_state == 'cancel'"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Invoices" name="invoices">
+                            <field name="invoice_ids">
+                                <list create="0" delete="0">
+                                    <field name="currency_id" column_invisible="True"/>
+                                    <field name="name"/>
+                                    <field name="invoice_date"/>
+                                    <field name="ascci_invoice_type"/>
+                                    <field name="ascci_current_gross" sum="Total"/>
+                                    <field name="ascci_holdback_this_period" sum="Total"/>
+                                    <field name="ascci_holdback_released_this_invoice" sum="Total"/>
+                                    <field name="amount_untaxed" sum="Total"/>
+                                    <field name="amount_tax" sum="Total"/>
+                                    <field name="amount_total" sum="Total"/>
+                                    <field name="payment_state" widget="badge" optional="show"/>
+                                    <field name="state" widget="badge"
+                                           decoration-success="state == 'posted'"
+                                           decoration-info="state == 'draft'"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Notes" name="notes">
+                            <field name="note" placeholder="Contract notes, GC billing requirements..."/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="ascci_sov_view_search" model="ir.ui.view">
+        <field name="name">ascci.sov.search</field>
+        <field name="model">ascci.sov</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="sale_order_id"/>
+                <field name="partner_id"/>
+                <field name="project_id"/>
+                <filter name="filter_in_progress" string="In Progress" domain="[('state', '=', 'in_progress')]"/>
+                <filter name="filter_holdback" string="Holdback Outstanding" domain="[('holdback_balance', '>', 0)]"/>
+                <separator/>
+                <filter name="groupby_partner" string="Customer" context="{'group_by': 'partner_id'}"/>
+                <filter name="groupby_state" string="Status" context="{'group_by': 'state'}"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_ascci_sov" model="ir.actions.act_window">
+        <field name="name">Schedules of Values</field>
+        <field name="res_model">ascci.sov</field>
+        <field name="path">schedule-of-values</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Create a Schedule of Values</p>
+            <p>Open a sales order and use the Schedule of Values tab, or create one here.</p>
+        </field>
+    </record>
+
+    <!-- Holdback ledger: the holdback lines of SOV invoices (per-invoice history) -->
+    <record id="ascci_holdback_ledger_view_list" model="ir.ui.view">
+        <field name="name">account.move.line.ascci.holdback.ledger.list</field>
+        <field name="model">account.move.line</field>
+        <field name="priority">100</field>
+        <field name="arch" type="xml">
+            <list create="0" delete="0" edit="0" default_order="date, id">
+                <field name="currency_id" column_invisible="True"/>
+                <field name="date"/>
+                <field name="move_id"/>
+                <field name="partner_id" optional="show"/>
+                <field name="ascci_sov_id"/>
+                <field name="ascci_change_order_id" optional="show"/>
+                <field name="name" optional="hide"/>
+                <field name="account_id" optional="hide"/>
+                <field name="ascci_holdback_type" widget="badge"
+                       decoration-warning="ascci_holdback_type == 'retained'"
+                       decoration-success="ascci_holdback_type == 'released'"/>
+                <field name="ascci_retention_percent"/>
+                <field name="ascci_holdback_retained" sum="Total"/>
+                <field name="ascci_holdback_released" sum="Total"/>
+                <field name="ascci_holdback_tax" sum="Total" optional="show"/>
+                <field name="parent_state" widget="badge"
+                       decoration-success="parent_state == 'posted'"
+                       decoration-muted="parent_state == 'cancel'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="ascci_holdback_ledger_view_search" model="ir.ui.view">
+        <field name="name">account.move.line.ascci.holdback.ledger.search</field>
+        <field name="model">account.move.line</field>
+        <field name="priority">100</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="ascci_sov_id"/>
+                <field name="partner_id"/>
+                <field name="move_id"/>
+                <field name="ascci_change_order_id"/>
+                <filter name="filter_retained" string="Retained" domain="[('ascci_holdback_type', '=', 'retained')]"/>
+                <filter name="filter_released" string="Released" domain="[('ascci_holdback_type', '=', 'released')]"/>
+                <separator/>
+                <filter name="filter_posted" string="Posted" domain="[('parent_state', '=', 'posted')]"/>
+                <filter name="filter_not_cancelled" string="Not Cancelled" domain="[('parent_state', '!=', 'cancel')]"/>
+                <separator/>
+                <filter name="filter_date" string="Date" date="date"/>
+                <separator/>
+                <filter name="groupby_sov" string="Schedule of Values" context="{'group_by': 'ascci_sov_id'}"/>
+                <filter name="groupby_type" string="Holdback" context="{'group_by': 'ascci_holdback_type'}"/>
+                <filter name="groupby_date" string="Date" context="{'group_by': 'date:month'}"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_holdback_ledger" model="ir.actions.act_window">
+        <field name="name">Holdback Ledger</field>
+        <field name="res_model">account.move.line</field>
+        <field name="path">holdback-ledger</field>
+        <field name="view_mode">list</field>
+        <field name="domain">[('ascci_holdback_type', '!=', False)]</field>
+        <field name="context">{'search_default_filter_not_cancelled': 1}</field>
+        <field name="view_id" ref="ascci_holdback_ledger_view_list"/>
+        <field name="search_view_id" ref="ascci_holdback_ledger_view_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_empty_folder">No holdback yet</p>
+            <p>Holdback retained on progress invoices and released on holdback release invoices appears here, by date.</p>
+        </field>
+    </record>
+
+    <record id="action_ascci_sov_invoices" model="ir.actions.act_window">
+        <field name="name">Progress Invoices</field>
+        <field name="res_model">account.move</field>
+        <field name="path">sov-invoices</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('ascci_sov_id', '!=', False)]</field>
+        <field name="context">{'default_move_type': 'out_invoice', 'create': False}</field>
+        <field name="view_ids" eval="[Command.clear(),
+            Command.create({'view_mode': 'list', 'view_id': ref('account.view_out_invoice_tree')}),
+            Command.create({'view_mode': 'form', 'view_id': ref('account.view_move_form')})]"/>
+    </record>
+</odoo>
